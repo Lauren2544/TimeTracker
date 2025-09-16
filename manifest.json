@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "TimeTracker",
+  "version": "1.0",
+  "description": "Show total scheduled hours per day beside the date in Google Calendar",
+  "permissions": ["scripting", "activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["https://calendar.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
