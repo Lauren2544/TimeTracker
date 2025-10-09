@@ -9,6 +9,10 @@ function parseEventText(eventText) {
   const calendar = match[3].trim();
   const dateStr = match[4].trim();
 
+  if (calendar.toLowerCase() === "Lauren Rowe") {
+    return null;
+  }
+
   // Convert start/end to hours
   const hoursSpent = computeHours(startStr, endStr);
 
@@ -68,26 +72,37 @@ function calculateDayTotals() {
   });
 
   const keys = Object.keys(totalsPerDay);
+  // console.log(totalsPerDay)
 
-  let dateHeaders = document.querySelectorAll(".tWjOu");
-
+  let dateHeaders = document.querySelectorAll(".pg6Wvd");
   const indexToDay = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
-  for (let i = 0; i < dateHeaders.length; i++) {
-    const header = dateHeaders[i];
 
-    const date = keys[i];
-    const totalHours = totalsPerDay[date];
+  let fullDateHeaders = document.querySelectorAll(".hI2jVc");
 
-    if (totalHours !== undefined){
-        header.textContent = indexToDay[i] + " " + totalHours
-    }
 
+  for (let i = 0; i < fullDateHeaders.length; i++) {
+    const header = fullDateHeaders[i].ariaLabel;
+
+    const dayMatch = header.match(/^[A-Za-z]+/);
+    const numMatch = header.match(/(\d{1,2})/);
+
+    const dateDay = dayMatch ? dayMatch[0].slice(0, 3).toUpperCase() : "";
+    const dateNumber = numMatch ? numMatch[1] : "";
+
+    // match the current date to the totalPerDay if there was work for that day 
+    const matchKey = Object.keys(totalsPerDay).find(key => key.startsWith(dateNumber + " "));
+
+    if (matchKey) {
+      // change the header to include the time 
+      const dayIndex = indexToDay.indexOf(dateDay); 
+      dateHeaders[dayIndex].textContent = indexToDay[dayIndex] + " " + totalsPerDay[matchKey]
+    } 
   }
 
 }
 
 // Run periodically to catch calendar updates
-setInterval(calculateDayTotals, 10000);
+setInterval(calculateDayTotals, 5000);
 
 console.log("Calendar Extension active!");
